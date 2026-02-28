@@ -1,0 +1,485 @@
+{
+  "info": {
+    "name": "Solution Repository Platform",
+    "description": "Complete API collection for the Solution Repository Platform backend.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url",       "value": "http://localhost:8000" },
+    { "key": "access_token",   "value": "" },
+    { "key": "refresh_token",  "value": "" },
+    { "key": "admin_token",    "value": "" },
+    { "key": "expert_token",   "value": "" },
+    { "key": "solution_id",    "value": "" },
+    { "key": "job_id",         "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Ops",
+      "item": [
+        {
+          "name": "Health Check",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/ops/health"
+          }
+        },
+        {
+          "name": "Readiness",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/ops/ready"
+          }
+        },
+        {
+          "name": "Version",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/ops/version"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/register",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"newuser@example.com\",\n  \"username\": \"newuser\",\n  \"password\": \"MyP@ss123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (User)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('access_token', json.data.access_token);",
+                  "pm.collectionVariables.set('refresh_token', json.data.refresh_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/login",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"newuser@example.com\",\n  \"password\": \"MyP@ss123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('admin_token', json.data.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/login",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@company.com\",\n  \"password\": \"Admin@12345\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (Expert)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('expert_token', json.data.access_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/login",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"alice.expert@company.com\",\n  \"password\": \"Expert@111\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "pm.collectionVariables.set('access_token', json.data.access_token);",
+                  "pm.collectionVariables.set('refresh_token', json.data.refresh_token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/refresh",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Me",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/auth/me",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ]
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/auth/logout",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Solutions",
+      "item": [
+        {
+          "name": "Submit (GitHub URL)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "var json = pm.response.json();",
+                  "if (json.data && json.data.solution_id) {",
+                  "  pm.collectionVariables.set('solution_id', json.data.solution_id);",
+                  "}",
+                  "if (json.data && json.data.job_id) {",
+                  "  pm.collectionVariables.set('job_id', json.data.job_id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/solutions/submit",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title",           "value": "My FastAPI Solution",   "type": "text" },
+                { "key": "description",     "value": "A reusable auth module", "type": "text" },
+                { "key": "submission_type", "value": "github",                "type": "text" },
+                { "key": "github_url",      "value": "https://github.com/user/repo", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit (Snippet)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/solutions/submit",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title",           "value": "Quick Python Helper",   "type": "text" },
+                { "key": "description",     "value": "A handy utility function", "type": "text" },
+                { "key": "submission_type", "value": "snippet",               "type": "text" },
+                { "key": "snippet_code",    "value": "def hello():\n    return 'world'", "type": "text" },
+                { "key": "snippet_language","value": "python",                "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Submit (Zip Upload)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/solutions/submit",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "title",           "value": "My Zip Project",     "type": "text" },
+                { "key": "description",     "value": "Uploaded as archive", "type": "text" },
+                { "key": "submission_type", "value": "zip",                "type": "text" },
+                { "key": "file",            "type": "file", "src": "/path/to/project.zip" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "My Solutions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/solutions/my?skip=0&limit=20",
+              "host": ["{{base_url}}"],
+              "path": ["solutions", "my"],
+              "query": [
+                { "key": "skip",  "value": "0" },
+                { "key": "limit", "value": "20" }
+              ]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ]
+          }
+        },
+        {
+          "name": "Search Solutions",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/solutions/search",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"query\": \"fastapi authentication module\",\n  \"top_k\": 10,\n  \"keyword_weight\": 0.3,\n  \"semantic_weight\": 0.7\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Solution by ID",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/solutions/{{solution_id}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ]
+          }
+        },
+        {
+          "name": "Redirect to Central Repo",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/solutions/{{solution_id}}/redirect",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Expert",
+      "item": [
+        {
+          "name": "Pending Reviews",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/expert/pending",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{expert_token}}" }
+            ]
+          }
+        },
+        {
+          "name": "Solution Detail (for review)",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/expert/solutions/{{solution_id}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{expert_token}}" }
+            ]
+          }
+        },
+        {
+          "name": "Submit Review",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/expert/review",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{expert_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"solution_id\": \"{{solution_id}}\",\n  \"decision\": \"approved\",\n  \"comments\": \"Clean code, well-structured.\",\n  \"quality_score\": 9\n}"
+            }
+          }
+        },
+        {
+          "name": "Rerun Validation",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/expert/rerun-validation/{{solution_id}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{expert_token}}" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin",
+      "item": [
+        {
+          "name": "Create Expert",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/admin/experts",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"user_id\": \"<user-uuid>\",\n  \"domains\": [\"python\", \"devops\"],\n  \"max_pending\": 5\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Expert",
+          "request": {
+            "method": "PATCH",
+            "url": "{{base_url}}/admin/experts/<expert-uuid>",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"domains\": [\"python\", \"devops\", \"aws\"],\n  \"availability\": \"available\",\n  \"max_pending\": 10\n}"
+            }
+          }
+        },
+        {
+          "name": "List All Solutions",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/admin/solutions?skip=0&limit=50",
+              "host": ["{{base_url}}"],
+              "path": ["admin", "solutions"],
+              "query": [
+                { "key": "skip",  "value": "0" },
+                { "key": "limit", "value": "50" }
+              ]
+            },
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ]
+          }
+        },
+        {
+          "name": "Override Approve",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/admin/solutions/{{solution_id}}/override-approve",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ]
+          }
+        },
+        {
+          "name": "Override Reject",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/admin/solutions/{{solution_id}}/override-reject",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ]
+          }
+        },
+        {
+          "name": "Rerun Validation (Admin)",
+          "request": {
+            "method": "POST",
+            "url": "{{base_url}}/admin/solutions/{{solution_id}}/rerun-validation",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ]
+          }
+        },
+        {
+          "name": "Runtime Config",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/admin/config",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{admin_token}}" }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Jobs",
+      "item": [
+        {
+          "name": "Get Job Status",
+          "request": {
+            "method": "GET",
+            "url": "{{base_url}}/ops/jobs/{{job_id}}",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
